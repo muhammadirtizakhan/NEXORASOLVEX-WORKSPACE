@@ -10,6 +10,7 @@ export function loadConfig() {
     APP_URL: z.url().refine(value => /^https?:\/\//.test(value) && new URL(value).origin === value,
       'Use an origin without a trailing slash.'),
     CRON_SECRET: z.string().min(32).optional(),
+    VERCEL_DEMO_MODE: z.enum(['0', '1']).optional(),
     PORT: optionalNumber(3001, 1, 65535),
     DATABASE_URL: required,
     DIRECT_URL: required,
@@ -35,9 +36,18 @@ export function loadConfig() {
   } else if (!config.RESEND_API_KEY) {
     throw new Error('Set RESEND_API_KEY when EMAIL_PROVIDER=resend.');
   }
-  if (process.env.NODE_ENV === 'production' && (!config.APP_URL.startsWith('https://') ||
-      !config.VITE_CLERK_PUBLISHABLE_KEY.startsWith('pk_live_') || !config.CLERK_SECRET_KEY.startsWith('sk_live_'))) {
-    throw new Error('Production requires an HTTPS origin and live Clerk keys.');
+  if (process.env.NODE_ENV === 'production') {
+    const appUrl = new URL(config.APP_URL);
+    if (config.VERCEL_DEMO_MODE === '1') {
+      if (process.env.VERCEL !== '1' || appUrl.protocol !== 'https:' ||
+          !appUrl.hostname.endsWith('.vercel.app') || appUrl.port ||
+          !config.VITE_CLERK_PUBLISHABLE_KEY.startsWith('pk_test_') || !config.CLERK_SECRET_KEY.startsWith('sk_test_')) {
+        throw new Error('Vercel demo mode requires a Vercel HTTPS app URL and Clerk test keys.');
+      }
+    } else if (appUrl.protocol !== 'https:' || !config.VITE_CLERK_PUBLISHABLE_KEY.startsWith('pk_live_') ||
+        !config.CLERK_SECRET_KEY.startsWith('sk_live_')) {
+      throw new Error('Production requires an HTTPS origin and live Clerk keys.');
+    }
   }
   return {
     ...config,

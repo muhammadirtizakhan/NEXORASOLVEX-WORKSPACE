@@ -13,15 +13,5 @@
       "source": "/((?!api(?:/|$)|assets(?:/|$)|.*\\.[^/]+$).*)",
       "destination": "/index.html"
     }
-  ],
-  "crons": [
-    {
-      "path": "/api/internal/cron/calendar",
-      "schedule": "* * * * *"
-    },
-    {
-      "path": "/api/internal/cron/maintenance",
-      "schedule": "*/15 * * * *"
-    }
   ]
 }
