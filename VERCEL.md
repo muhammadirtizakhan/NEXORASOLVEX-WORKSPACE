@@ -47,6 +47,7 @@ Run `db:deploy` before future releases that include a migration. Vercel's applic
 | `APP_URL` | Exact stable HTTPS origin for this deployment, without a trailing slash |
 | `DATABASE_URL` | Supabase Transaction pooler URI on port `6543` with `pgbouncer=true`, `schema=nexora` and TLS |
 | `DIRECT_URL` | Supabase Session pooler URI on port `5432` with `schema=nexora` and TLS |
+| `SUPABASE_DB_CA_CERT_BASE64` | Supabase database root certificate in base64 if the runtime reports Prisma `P1011` |
 | `VITE_CLERK_PUBLISHABLE_KEY` | Clerk `pk_test_` for the demo or `pk_live_` for the live workspace |
 | `CLERK_SECRET_KEY` | Matching Clerk `sk_test_` or `sk_live_` key |
 | `SUPABASE_URL` | Supabase project URL |
@@ -59,6 +60,14 @@ Run `db:deploy` before future releases that include a migration. Vercel's applic
 | `NEXORA_DEMO_MODE` | `1` for the demo on a stable `*.vercel.app` URL. Leave unset for the live workspace. |
 
 For example, append options with `?` if the URI has no existing options, or with `&` if it does. Use `sslmode=require` for the pooler examples in SETUP.md. Configure any supplied trust certificates on the machine or host opening the database connection. A local Windows filesystem path will not exist on Vercel. Reserve the Clerk secret, database connection strings, Supabase secret and email key for the server side. For an independent preview, use separate service credentials and a separate allowed origin.
+
+If the Vercel runtime reports Prisma `P1011`, download the server root certificate from **Supabase → Database → Settings**. In PowerShell, run this from the folder containing the certificate, changing the filename to match the download:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path '.\supabase-ca.crt').Path))
+```
+
+Save the single output line as `SUPABASE_DB_CA_CERT_BASE64` in Vercel. Keep the same URL and retain `sslmode` for migrations. The app configures certificate and hostname verification explicitly when using the environment certificate. If you use the GitHub Actions Admin bootstrap workflow, add the same name and value under **GitHub → Settings → Secrets and variables → Actions**. Using the certificate in the cloud does not require the local certificate path in the database URLs.
 
 4. Deploy. For the live workspace, add your workspace domain in **Vercel → Project → Settings → Domains**, then apply the DNS records Vercel provides. Use the exact live origin you configured in Clerk and `APP_URL`.
 

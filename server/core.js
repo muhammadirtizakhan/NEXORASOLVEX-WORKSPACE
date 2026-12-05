@@ -2,9 +2,10 @@ import { PrismaClient } from './generated/prisma/client.js';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { databaseConnectionOptions } from './database-options.js';
 
 const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL,
+  ...databaseConnectionOptions(process.env.DATABASE_URL, process.env.SUPABASE_DB_CA_CERT_BASE64),
   max: process.env.VERCEL === '1' ? 2 : 8,
   connectionTimeoutMillis: 5000,
 }, { schema: 'nexora' });
