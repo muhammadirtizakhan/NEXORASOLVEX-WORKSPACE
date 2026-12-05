@@ -10,7 +10,7 @@ export function loadConfig() {
     APP_URL: z.url().refine(value => /^https?:\/\//.test(value) && new URL(value).origin === value,
       'Use an origin without a trailing slash.'),
     CRON_SECRET: z.string().min(32).optional(),
-    VERCEL_DEMO_MODE: z.enum(['0', '1']).optional(),
+    NEXORA_DEMO_MODE: z.enum(['0', '1']).optional(),
     PORT: optionalNumber(3001, 1, 65535),
     DATABASE_URL: required,
     DIRECT_URL: required,
@@ -38,7 +38,7 @@ export function loadConfig() {
   }
   if (process.env.NODE_ENV === 'production') {
     const appUrl = new URL(config.APP_URL);
-    if (config.VERCEL_DEMO_MODE === '1') {
+    if (config.NEXORA_DEMO_MODE === '1') {
       if (process.env.VERCEL !== '1' || appUrl.protocol !== 'https:' ||
           !appUrl.hostname.endsWith('.vercel.app') || appUrl.port ||
           !config.VITE_CLERK_PUBLISHABLE_KEY.startsWith('pk_test_') || !config.CLERK_SECRET_KEY.startsWith('sk_test_')) {

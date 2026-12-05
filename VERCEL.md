@@ -4,8 +4,8 @@ Vercel hosts the React pages and the Express API under one HTTPS origin. Supabas
 
 ## Choose the environment
 
-- **Hobby demo**. Use only sample data and a separate Supabase project, private bucket and Clerk Development application. Pick the Vercel project name first and use its actual stable HTTPS URL, such as `https://nexorasolvex-workspace.vercel.app`. Set `VERCEL_DEMO_MODE=1` and supply the matching `pk_test_` and `sk_test_` keys in Vercel's **Production** deployment environment. This environment label selects the stable deployment of the demo. Clerk remains in Development. In the Clerk Development dashboard, create and verify the demo Admin account and copy its user ID.
-- **Live workspace**. Use a domain you own, Clerk Production keys and a Vercel plan for company use. Leave `VERCEL_DEMO_MODE` unset.
+- **Hobby demo**. Use only sample data and a separate Supabase project, private bucket and Clerk Development application. Pick the Vercel project name first and use its actual stable HTTPS URL, such as `https://nexorasolvex-workspace.vercel.app`. Set `NEXORA_DEMO_MODE=1` and supply the matching `pk_test_` and `sk_test_` keys in Vercel's **Production** deployment environment. This environment label selects the stable deployment of the demo. Clerk remains in Development. In the Clerk Development dashboard, create and verify the demo Admin account and copy its user ID.
+- **Live workspace**. Use a domain you own, Clerk Production keys and a Vercel plan for company use. Leave `NEXORA_DEMO_MODE` unset.
 
 ## 1. Prepare the services
 
@@ -56,7 +56,7 @@ Run `db:deploy` before future releases that include a migration. Vercel's applic
 | `BREVO_API_KEY` or `RESEND_API_KEY` | Key for the chosen provider |
 | `MAIL_FROM` | Verified sender from your provider |
 | `CRON_SECRET` | The random value generated in step 1 |
-| `VERCEL_DEMO_MODE` | `1` for the demo on a stable `*.vercel.app` URL. Leave unset for the live workspace. |
+| `NEXORA_DEMO_MODE` | `1` for the demo on a stable `*.vercel.app` URL. Leave unset for the live workspace. |
 
 For example, append options with `?` if the URI has no existing options, or with `&` if it does. Use `sslmode=require` for the pooler examples in SETUP.md. Configure any supplied trust certificates on the machine or host opening the database connection. A local Windows filesystem path will not exist on Vercel. Reserve the Clerk secret, database connection strings, Supabase secret and email key for the server side. For an independent preview, use separate service credentials and a separate allowed origin.
 
