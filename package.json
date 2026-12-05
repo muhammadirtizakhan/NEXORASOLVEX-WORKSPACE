@@ -1,0 +1,67 @@
+{
+  "name": "nexora-solvex-workspace",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k \"npm:dev:api\" \"npm:dev:web\"",
+    "build": "vite build",
+    "lint": "eslint .",
+    "dev:api": "node --env-file-if-exists=.env server/index.js --local",
+    "dev:web": "vite --host localhost --strictPort",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "admin:bootstrap": "node --env-file-if-exists=.env server/bootstrap.js",
+    "db:generate": "prisma generate && esbuild \"server/generated/prisma/**/*.ts\" --format=esm --platform=node --outbase=server/generated/prisma --outdir=server/generated/prisma --log-level=warning",
+    "db:deploy": "prisma migrate deploy",
+    "db:status": "prisma migrate status",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@clerk/express": "2.1.102",
+    "@clerk/react": "6.20.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@reduxjs/toolkit": "^2.8.2",
+    "@supabase/supabase-js": "2.120.0",
+    "date-fns": "^4.1.0",
+    "dotenv": "18.0.10",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.5",
+    "file-type": "22.3.0",
+    "helmet": "8.3.0",
+    "lucide-react": "^0.540.0",
+    "multer": "2.5.0",
+    "pg": "8.23.1",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "react-hot-toast": "^2.6.0",
+    "react-redux": "^9.2.0",
+    "react-router-dom": "^7.8.1",
+    "recharts": "^3.1.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.33.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "^19.1.10",
+    "@types/react-dom": "^19.1.7",
+    "@vitejs/plugin-react": "^5.0.0",
+    "concurrently": "10.1.0",
+    "esbuild": "0.28.2",
+    "eslint": "^9.33.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.20",
+    "globals": "^16.3.0",
+    "prisma": "7.10.1",
+    "tailwindcss": "4.3.5",
+    "vite": "^7.1.2"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.6"
+    }
+  }
+}

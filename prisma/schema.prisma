@@ -1,0 +1,302 @@
+generator client {
+  provider               = "prisma-client"
+  output                 = "../server/generated/prisma"
+  moduleFormat           = "esm"
+  importFileExtension    = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  EMPLOYEE
+}
+
+enum ProjectStatus {
+  PLANNING
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum TaskType {
+  TASK
+  BUG
+  FEATURE
+  IMPROVEMENT
+  OTHER
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REVISION
+}
+
+model Organization {
+  id           Int      @id @default(1)
+  name         String   @default("NEXORA SOLVEX")
+  reminderDays Int      @default(3)
+  alerts       String[] @default(["assignment", "deadline", "progress", "review", "announcement", "onboarding"])
+}
+
+model User {
+  id            String          @id @default(cuid())
+  clerkId       String          @unique
+  email         String          @unique
+  name          String
+  phone         String          @default("")
+  location      String          @default("")
+  bio           String          @default("")
+  jobTitle      String          @default("")
+  team          String          @default("")
+  role          Role
+  active        Boolean         @default(true)
+  createdAt     DateTime        @default(now())
+  memberships   ProjectMember[]
+  managed       Project[]       @relation("ProjectAdmin")
+  assigned      Task[]
+  submissions   Submission[]
+  comments      Comment[]
+  notifications Notification[]
+  activity      Activity[]
+  announcements Announcement[]
+  reminders     CalendarReminder[]
+  attendance    Attendance[]
+}
+
+model Attendance {
+  userId   String
+  day      DateTime @db.Date
+  markedAt DateTime @default(now()) @db.Timestamptz(3)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@id([userId, day])
+}
+
+model Invitation {
+  id         String    @id @default(cuid())
+  email      String
+  role       Role
+  tokenHash  String    @unique
+  createdBy  String
+  expiresAt  DateTime
+  createdAt  DateTime  @default(now())
+  acceptedAt DateTime?
+  revokedAt  DateTime?
+  sentAt     DateTime?
+  error      String?
+
+  @@index([email, createdAt])
+}
+
+model Project {
+  id            String          @id @default(cuid())
+  name          String
+  description   String          @default("")
+  status        ProjectStatus   @default(PLANNING)
+  priority      Priority        @default(MEDIUM)
+  start_date    DateTime?       @db.Date
+  end_date      DateTime?       @db.Date
+  adminId       String?
+  admin         User?           @relation("ProjectAdmin", fields: [adminId], references: [id])
+  archivedAt    DateTime?
+  deletedAt     DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  members       ProjectMember[]
+  tasks         Task[]
+  milestones    Milestone[]
+  announcements Announcement[]
+  reminders     CalendarReminder[]
+
+  @@index([deletedAt])
+}
+
+model ProjectMember {
+  projectId String
+  userId    String
+  project   Project @relation(fields: [projectId], references: [id])
+  user      User    @relation(fields: [userId], references: [id])
+
+  @@id([projectId, userId])
+  @@index([userId])
+}
+
+model Milestone {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+  title     String
+  due_date  DateTime @db.Date
+  completed Boolean  @default(false)
+  tasks     Task[]
+
+  @@index([projectId])
+}
+
+model Task {
+  id          String       @id @default(cuid())
+  projectId   String
+  project     Project      @relation(fields: [projectId], references: [id])
+  milestoneId String?
+  milestone   Milestone?   @relation(fields: [milestoneId], references: [id])
+  assigneeId  String?
+  assignee    User?        @relation(fields: [assigneeId], references: [id])
+  title       String
+  description String       @default("")
+  status      TaskStatus   @default(TODO)
+  progress    Int          @default(0)
+  blocker     String       @default("")
+  type        TaskType     @default(TASK)
+  priority    Priority     @default(MEDIUM)
+  due_date    DateTime?    @db.Date
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  archivedAt  DateTime?
+  deletedAt   DateTime?
+  submissions Submission[]
+
+  @@index([deletedAt])
+  @@index([projectId, archivedAt])
+  @@index([assigneeId, status, due_date])
+}
+
+model Submission {
+  id          String       @id @default(cuid())
+  taskId      String
+  task        Task         @relation(fields: [taskId], references: [id])
+  userId      String
+  user        User         @relation(fields: [userId], references: [id])
+  text        String       @default("")
+  links       String[]
+  status      ReviewStatus @default(PENDING)
+  createdAt   DateTime     @default(now())
+  withdrawnAt DateTime?
+  attachments Attachment[]
+  comments    Comment[]
+
+  @@index([taskId, createdAt])
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+model Attachment {
+  id           String     @id @default(cuid())
+  submissionId String
+  submission   Submission @relation(fields: [submissionId], references: [id])
+  path         String     @unique
+  name         String
+  mime         String
+  size         Int
+
+  @@index([submissionId])
+}
+
+model Comment {
+  id           String        @id @default(cuid())
+  submissionId String
+  submission   Submission    @relation(fields: [submissionId], references: [id])
+  userId       String
+  user         User          @relation(fields: [userId], references: [id])
+  text         String
+  decision     ReviewStatus?
+  createdAt    DateTime      @default(now())
+
+  @@index([submissionId, createdAt])
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id])
+  authorId  String?
+  author    User?    @relation(fields: [authorId], references: [id])
+  title     String
+  text      String
+  createdAt DateTime @default(now())
+  images    AnnouncementImage[]
+
+  @@index([projectId, createdAt])
+}
+
+model AnnouncementImage {
+  id             String       @id @default(cuid())
+  announcementId String
+  announcement   Announcement @relation(fields: [announcementId], references: [id])
+  path           String       @unique
+  name           String
+  mime           String
+  size           Int
+  position       Int
+
+  @@index([announcementId, position])
+}
+
+model CalendarReminder {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  title     String
+  dueAt     DateTime
+  firedAt   DateTime?
+
+  @@index([userId, projectId, dueAt])
+  @@index([firedAt, dueAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  title     String
+  href      String
+  eventKey  String
+  category  String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@unique([userId, eventKey])
+  @@index([userId, createdAt])
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id])
+  action    String
+  entityId  String
+  details   Json
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entityId, createdAt])
+}
+
+model UploadBatch {
+  id        String   @id
+  paths     String[]
+  createdAt DateTime @default(now())
+  ownerId   String?
+  scope     String?
+  manifest  Json?
+
+  @@index([createdAt])
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci --include=dev",
+  "buildCommand": "npm run db:generate && npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/api/:__nexora_path+",
+      "destination": "/api/entry?__nexora_path=:__nexora_path"
+    },
+    {
+      "source": "/((?!api(?:/|$)|assets(?:/|$)|.*\\.[^/]+$).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/internal/cron/calendar",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/internal/cron/maintenance",
+      "schedule": "*/15 * * * *"
+    }
+  ]
+}

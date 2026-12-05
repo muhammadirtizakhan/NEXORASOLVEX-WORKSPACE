@@ -1,0 +1,3 @@
+ALTER TABLE "nexora"."User"
+    ADD COLUMN "location" TEXT NOT NULL DEFAULT '',
+    ADD COLUMN "bio" TEXT NOT NULL DEFAULT '';

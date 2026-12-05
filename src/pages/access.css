@@ -1,0 +1,297 @@
+.access-page {
+  --access-text: var(--ink);
+  --access-muted: var(--ink-muted);
+  --access-border: var(--line);
+  --access-button-ink: white;
+  --access-danger: #a1243e;
+  --brand-top: #d2e7ff;
+  --brand-glow: #95bdf7;
+  --brand-base: #bbd7fc;
+  --brand-lines: #2e509018;
+  --brand-ornament: #376fb646;
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--glass-solid);
+  color: var(--access-text);
+}
+
+.access-brand {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  overflow: hidden;
+  padding: clamp(2rem, 5vw, 5rem);
+  background:
+    radial-gradient(ellipse at 100% 94%, var(--brand-glow) 0%, transparent 64%),
+    radial-gradient(ellipse at 1% 0%, var(--brand-top) 0%, transparent 67%),
+    var(--brand-base);
+  border-right: 1px solid var(--access-border);
+}
+
+.access-brand::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--brand-lines) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--brand-lines) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at bottom right, black, transparent 78%);
+  content: '';
+}
+
+.access-brand::after {
+  position: absolute;
+  z-index: -1;
+  right: -11rem;
+  bottom: -14rem;
+  width: 37rem;
+  aspect-ratio: 1;
+  border-radius: 32%;
+  border: 1px solid var(--brand-ornament);
+  box-shadow: 0 0 0 2rem var(--brand-lines), 0 0 0 4rem var(--brand-lines), inset 0 0 5rem var(--brand-lines);
+  transform: rotate(-22deg);
+  content: '';
+}
+
+.access-wordmark {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  line-height: 1.15;
+  font-weight: 650;
+  font-size: 1.2rem;
+}
+
+.access-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: .8rem;
+  border: 1px solid var(--edge);
+  background: var(--control);
+}
+
+.access-wordmark small {
+  display: block;
+  margin-top: .25rem;
+  color: var(--ink-muted);
+  font-size: .77rem;
+  font-weight: 400;
+}
+
+.access-intro {
+  max-width: 36rem;
+  margin-block: clamp(3rem, 8vw, 8rem);
+}
+
+.access-intro h2 {
+  max-width: 11ch;
+  font-size: clamp(2.75rem, 4.6vw, 5rem);
+  font-weight: 620;
+  letter-spacing: -.045em;
+  line-height: 1.01;
+}
+
+.access-intro p {
+  max-width: 31ch;
+  margin-top: 1.15rem;
+  color: var(--ink-muted);
+  font-size: clamp(1rem, 1.35vw, 1.25rem);
+  line-height: 1.45;
+}
+
+.access-capabilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  list-style: none;
+}
+
+.access-capabilities li {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .55rem .8rem;
+  border: 1px solid var(--edge);
+  border-radius: 2rem;
+  background: var(--control);
+  font-size: .86rem;
+}
+
+.access-content {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  padding: clamp(3.8rem, 5vw, 5rem) clamp(1.25rem, 5vw, 5rem) clamp(1.5rem, 5vw, 5rem);
+  background: radial-gradient(ellipse at top right, var(--brand-top) 0%, transparent 63%), var(--glass-solid);
+}
+
+.access-form {
+  width: min(100%, 29rem);
+  margin-inline: auto;
+  padding: clamp(1rem, 3.2vw, 2rem);
+  border: 1px solid var(--edge);
+  border-radius: 1.1rem;
+  background: var(--glass);
+  box-shadow: var(--shine), var(--panel-shadow);
+  backdrop-filter: blur(16px);
+}
+
+.access-form h1 {
+  color: var(--access-text);
+  font-size: clamp(1.8rem, 3vw, 2.65rem);
+  font-weight: 650;
+  letter-spacing: -.035em;
+  line-height: 1.13;
+}
+
+.access-description {
+  color: var(--access-muted);
+  font-size: .96rem;
+  line-height: 1.5;
+}
+
+.access-form h1 + .access-description {
+  margin-top: .55rem;
+}
+
+.access-roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .35rem;
+  margin-block: 1.65rem 1.25rem;
+  padding: .3rem;
+  border: 1px solid var(--access-border);
+  border-radius: .8rem;
+  background: var(--control);
+}
+
+.access-role {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 2.55rem;
+  padding-inline: .35rem;
+  border-radius: .56rem;
+  color: var(--ink-muted);
+  font-size: .87rem;
+  font-weight: 520;
+}
+
+.access-role:hover,
+.access-role[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--access-text);
+}
+
+.access-help {
+  margin-top: 1.3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--access-border);
+  color: var(--access-muted);
+  font-size: .9rem;
+}
+
+.access-form a:not(.access-role) {
+  color: var(--accent-ink);
+}
+
+.access-form a:not(.access-role):hover {
+  text-decoration: underline;
+}
+
+.access-page :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.access-clerk-shell,
+.access-clerk-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.access-clerk-card {
+  padding: 0 !important;
+}
+
+.access-clerk-action,
+.access-primary {
+  min-height: 2.85rem;
+  border-radius: .65rem;
+  background: var(--accent) !important;
+  color: var(--access-button-ink) !important;
+  font-weight: 650 !important;
+}
+
+.access-clerk-action:hover,
+.access-primary:hover {
+  background: var(--accent-hover) !important;
+}
+
+.access-clerk-social,
+.access-clerk-input {
+  min-height: 2.85rem;
+  border: 1px solid var(--line) !important;
+  border-radius: .65rem !important;
+  background: var(--control) !important;
+  color: var(--access-text) !important;
+}
+
+.access-clerk-social:hover {
+  background: var(--accent-soft) !important;
+}
+
+.access-clerk-label {
+  color: var(--ink) !important;
+}
+
+@media (max-width: 760px) {
+  .access-page { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .access-brand {
+    min-height: auto;
+    padding: 1.45rem max(1.25rem, calc((100vw - 27rem) / 2));
+    border-right: 0;
+    border-bottom: 1px solid var(--access-border);
+  }
+  .access-intro,
+  .access-capabilities { display: none; }
+  .access-content { align-items: start; }
+}
+
+.dark .access-page {
+  --access-button-ink: #261207;
+  --access-danger: #fda4af;
+  --brand-top: #68341e;
+  --brand-glow: #902e0d;
+  --brand-base: #2b1814;
+  --brand-lines: #ffa46619;
+  --brand-ornament: #ffa4664d;
+}
+
+.access-theme {
+  position: absolute;
+  z-index: 2;
+  top: .75rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2.45rem;
+  height: 2.45rem;
+  border: 1px solid var(--edge);
+  border-radius: .65rem;
+  background: var(--control);
+  color: var(--accent-ink);
+}
