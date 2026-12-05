@@ -1,0 +1,44 @@
+name: Bootstrap first workspace Admin
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bootstrap:
+    if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: workspace-admin-bootstrap
+      cancel-in-progress: false
+    steps:
+      - name: Check out workspace code
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm ci --include=dev
+
+      - name: Generate Prisma Client
+        run: npm run db:generate
+
+      - name: Provision the verified Clerk user
+        env:
+          DATABASE_URL: ${{ secrets.BOOTSTRAP_DATABASE_URL }}
+          CLERK_SECRET_KEY: ${{ secrets.BOOTSTRAP_CLERK_SECRET_KEY }}
+          BOOTSTRAP_ADMIN_CLERK_ID: ${{ secrets.BOOTSTRAP_ADMIN_CLERK_ID }}
+        run: |
+          : "${DATABASE_URL:?Add BOOTSTRAP_DATABASE_URL in GitHub Actions secrets.}"
+          : "${CLERK_SECRET_KEY:?Add BOOTSTRAP_CLERK_SECRET_KEY in GitHub Actions secrets.}"
+          : "${BOOTSTRAP_ADMIN_CLERK_ID:?Add BOOTSTRAP_ADMIN_CLERK_ID in GitHub Actions secrets.}"
+          npm run admin:bootstrap
